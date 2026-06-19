@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+build/
+**/dist/
+**/build/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor / OS
+.DS_Store
+.idea/
+*.swp
+*.swo
+Thumbs.db
+
+# Uploaded and generated runtime artifacts
+uploads/
+**/uploads/
+
+# Bundled third-party tooling / binaries
+tools/libreoffice/
+tools/libreoffice-install/
