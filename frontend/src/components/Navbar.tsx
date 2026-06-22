@@ -9,12 +9,12 @@ export const Navbar = ({ activeView, onChangeView }: NavbarProps) => {
   const sourceDocument = useAppStore((s) => s.sourceDocument);
 
   return (
-    <nav className="bg-blue-600 text-white shadow-lg">
+    <nav className="bg-slate-950/90 text-slate-100 border-b border-slate-800 shadow-lg backdrop-blur">
       <div className="max-w-6xl mx-auto px-4 py-4">
         <h1 className="text-2xl font-bold">
           Document Annotation & Evidence Search
         </h1>
-        <p className="text-blue-100 text-sm mt-1">
+        <p className="text-slate-400 text-sm mt-1">
           {sourceDocument
             ? `Source: ${sourceDocument.fileName}`
             : 'Upload a document to get started'}
@@ -25,8 +25,8 @@ export const Navbar = ({ activeView, onChangeView }: NavbarProps) => {
             onClick={() => onChangeView('annotations')}
             className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
               activeView === 'annotations'
-                ? 'bg-white text-blue-700'
-                : 'bg-blue-500 text-white hover:bg-blue-400'
+                ? 'bg-cyan-500 text-slate-950'
+                : 'bg-slate-800 text-slate-100 hover:bg-slate-700'
             }`}
           >
             Annotation Workspace
@@ -36,8 +36,8 @@ export const Navbar = ({ activeView, onChangeView }: NavbarProps) => {
             onClick={() => onChangeView('knowledgebase')}
             className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
               activeView === 'knowledgebase'
-                ? 'bg-white text-blue-700'
-                : 'bg-blue-500 text-white hover:bg-blue-400'
+                ? 'bg-cyan-500 text-slate-950'
+                : 'bg-slate-800 text-slate-100 hover:bg-slate-700'
             }`}
           >
             Knowledge Base Files

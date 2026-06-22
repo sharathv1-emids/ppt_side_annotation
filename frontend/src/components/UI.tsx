@@ -12,8 +12,8 @@ export const Alert = ({
   message: string;
   onClose: () => void;
 }) => {
-  const bgColor = type === 'error' ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200';
-  const textColor = type === 'error' ? 'text-red-800' : 'text-green-800';
+  const bgColor = type === 'error' ? 'bg-red-950/40 border-red-700/50' : 'bg-emerald-950/40 border-emerald-700/50';
+  const textColor = type === 'error' ? 'text-red-200' : 'text-emerald-200';
   const Icon = type === 'error' ? AlertCircle : CheckCircle;
 
   return (
@@ -56,8 +56,8 @@ export const Button = ({
     'font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 
   const variantClasses = {
-    primary: 'bg-blue-600 text-white hover:bg-blue-700',
-    secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300',
+    primary: 'bg-cyan-500 text-slate-950 hover:bg-cyan-400',
+    secondary: 'bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700',
     danger: 'bg-red-600 text-white hover:bg-red-700'
   };
 
@@ -87,7 +87,7 @@ export const Card = ({
   children: ReactNode;
   className?: string;
 }) => (
-  <div className={`bg-white rounded-lg shadow-md border border-gray-200 ${className}`}>
+  <div className={`bg-slate-900/80 rounded-lg shadow-md border border-slate-800 ${className}`}>
     {children}
   </div>
 );

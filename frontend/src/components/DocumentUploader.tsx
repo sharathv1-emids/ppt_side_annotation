@@ -72,12 +72,12 @@ export const DocumentUploader = () => {
 
   if (sourceDocument) {
     return (
-      <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded flex items-start justify-between gap-4">
+      <div className="bg-emerald-950/30 border-l-4 border-emerald-500 p-4 rounded flex items-start justify-between gap-4">
         <div>
-          <h3 className="font-semibold text-green-900">
+          <h3 className="font-semibold text-emerald-100">
             ✓ Document Loaded: {sourceDocument.fileName}
           </h3>
-          <p className="text-sm text-green-700 mt-1">
+          <p className="text-sm text-emerald-300 mt-1">
             Size: {(sourceDocument.size / 1024 / 1024).toFixed(2)} MB | Type:{' '}
             {sourceDocument.contentType.toUpperCase()}
           </p>
@@ -121,12 +121,12 @@ export const DocumentUploader = () => {
         onDragOver={handleDrag}
         onDrop={handleDrop}
         className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-          dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
+          dragActive ? 'border-cyan-400 bg-cyan-950/30' : 'border-slate-700 bg-slate-900/60'
         }`}
       >
-        <Upload className="w-12 h-12 mx-auto text-gray-400 mb-3" />
+        <Upload className="w-12 h-12 mx-auto text-slate-400 mb-3" />
         <h3 className="font-semibold mb-2">Upload a Document</h3>
-        <p className="text-gray-600 text-sm mb-4">
+        <p className="text-slate-400 text-sm mb-4">
           Drag and drop a DOCX, PPTX, or PDF file here
         </p>
 

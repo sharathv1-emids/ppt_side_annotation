@@ -97,8 +97,8 @@ export const KnowledgeBasePage = () => {
       )}
 
       <Card className="p-6">
-        <h2 className="text-xl font-semibold text-gray-900">Knowledge Base File Upload</h2>
-        <p className="text-sm text-gray-600 mt-1">
+        <h2 className="text-xl font-semibold text-slate-100">Knowledge Base File Upload</h2>
+        <p className="text-sm text-slate-400 mt-1">
           Upload multiple files to backend local storage. Each file gets a URL that can be used later for reference search.
         </p>
 
@@ -107,24 +107,24 @@ export const KnowledgeBasePage = () => {
             type="file"
             multiple
             onChange={(e) => setSelectedFiles(e.target.files)}
-            className="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            className="block w-full text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border file:border-slate-700 file:text-sm file:font-medium file:bg-slate-800 file:text-slate-100 hover:file:bg-slate-700"
           />
           <button
             type="button"
             onClick={handleUpload}
             disabled={isUploading || !selectedFiles || selectedFiles.length === 0}
-            className="bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 rounded-md font-medium whitespace-nowrap"
+            className="bg-cyan-500 text-slate-950 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 rounded-md font-medium whitespace-nowrap"
           >
             {isUploading ? 'Uploading...' : 'Upload'}
           </button>
         </div>
 
         {selectedFiles && selectedFiles.length > 0 && (
-          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded">
-            <p className="text-sm font-medium text-blue-900 mb-2">
+          <div className="mt-4 p-3 bg-cyan-950/30 border border-cyan-800/50 rounded">
+            <p className="text-sm font-medium text-cyan-100 mb-2">
               {selectedFiles.length} file{selectedFiles.length > 1 ? 's' : ''} selected:
             </p>
-            <ul className="text-sm text-blue-800 space-y-1">
+            <ul className="text-sm text-cyan-200 space-y-1">
               {Array.from(selectedFiles).map((file, idx) => (
                 <li key={idx} className="truncate">
                   • {file.name} ({formatBytes(file.size)})
@@ -137,42 +137,42 @@ export const KnowledgeBasePage = () => {
 
       <Card className="p-6">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">Uploaded Files</h3>
+          <h3 className="text-lg font-semibold text-slate-100">Uploaded Files</h3>
           <button
             type="button"
             onClick={loadFiles}
-            className="text-sm text-blue-700 hover:text-blue-800 font-medium"
+            className="text-sm text-cyan-300 hover:text-cyan-200 font-medium"
           >
             Refresh
           </button>
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-gray-600 mt-4">Loading files...</p>
+          <p className="text-sm text-slate-400 mt-4">Loading files...</p>
         ) : files.length === 0 ? (
-          <p className="text-sm text-gray-600 mt-4">No files uploaded yet.</p>
+          <p className="text-sm text-slate-400 mt-4">No files uploaded yet.</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
-            <table className="min-w-full text-sm border border-gray-200 rounded-md">
-              <thead className="bg-gray-50">
+            <table className="min-w-full text-sm border border-slate-700 rounded-md">
+              <thead className="bg-slate-800/80">
                 <tr>
-                  <th className="text-left p-3 border-b border-gray-200">File Name</th>
-                  <th className="text-left p-3 border-b border-gray-200">Type</th>
-                  <th className="text-left p-3 border-b border-gray-200">Size</th>
-                  <th className="text-left p-3 border-b border-gray-200">Uploaded At</th>
-                  <th className="text-left p-3 border-b border-gray-200">URL</th>
+                  <th className="text-left p-3 border-b border-slate-700 text-slate-200">File Name</th>
+                  <th className="text-left p-3 border-b border-slate-700 text-slate-200">Type</th>
+                  <th className="text-left p-3 border-b border-slate-700 text-slate-200">Size</th>
+                  <th className="text-left p-3 border-b border-slate-700 text-slate-200">Uploaded At</th>
+                  <th className="text-left p-3 border-b border-slate-700 text-slate-200">URL</th>
                 </tr>
               </thead>
               <tbody>
                 {files.map((file) => (
-                  <tr key={file.fileId} className="hover:bg-gray-50">
-                    <td className="p-3 border-b border-gray-100 text-gray-900">{file.originalName}</td>
-                    <td className="p-3 border-b border-gray-100 text-gray-700">{file.mimeType || '-'}</td>
-                    <td className="p-3 border-b border-gray-100 text-gray-700">{formatBytes(file.size)}</td>
-                    <td className="p-3 border-b border-gray-100 text-gray-700">
+                  <tr key={file.fileId} className="hover:bg-slate-800/40">
+                    <td className="p-3 border-b border-slate-800 text-slate-100">{file.originalName}</td>
+                    <td className="p-3 border-b border-slate-800 text-slate-300">{file.mimeType || '-'}</td>
+                    <td className="p-3 border-b border-slate-800 text-slate-300">{formatBytes(file.size)}</td>
+                    <td className="p-3 border-b border-slate-800 text-slate-300">
                       {new Date(file.uploadedAt).toLocaleString()}
                     </td>
-                    <td className="p-3 border-b border-gray-100 text-blue-700 max-w-lg break-all">
+                    <td className="p-3 border-b border-slate-800 text-cyan-300 max-w-lg break-all">
                       <a href={file.url} target="_blank" rel="noreferrer" className="hover:underline">
                         {file.url}
                       </a>

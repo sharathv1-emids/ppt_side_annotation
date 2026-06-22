@@ -45,10 +45,10 @@ export const AnnotationList = () => {
 
   return (
     <div className="mt-8">
-      <h2 className="text-2xl font-bold mb-4">Annotations</h2>
+      <h2 className="text-2xl font-bold mb-4 text-slate-100">Annotations</h2>
 
       {allAnnotations.length === 0 ? (
-        <Card className="p-8 text-center text-gray-500">
+        <Card className="p-8 text-center text-slate-400">
           <p>No annotations yet. Highlight text and search for evidence to create one.</p>
         </Card>
       ) : (
@@ -57,25 +57,25 @@ export const AnnotationList = () => {
             <Card key={annotation.annotationId} className="p-4">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lg">
+                  <h3 className="font-semibold text-lg text-slate-100">
                     "{annotation.highlightedText}"
                   </h3>
-                  <p className="text-sm text-gray-600 mt-2">
+                  <p className="text-sm text-slate-300 mt-2">
                     <strong>Supporting:</strong> {annotation.supportingDocumentUrl}
                   </p>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-slate-300">
                     <strong>Location:</strong> Page{' '}
                     {annotation.locationReference.pageNumber || '?'},
                     Para {annotation.locationReference.paragraphNumber || '?'}
                   </p>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-slate-300">
                     <strong>Confidence:</strong>{' '}
                     <span className="font-mono">
                       {(annotation.locationReference.confidence * 100).toFixed(0)}%
                     </span>
                   </p>
                   {annotation.userComment && (
-                    <p className="text-sm text-gray-700 mt-2 italic">
+                    <p className="text-sm text-slate-200 mt-2 italic">
                       "{annotation.userComment}"
                     </p>
                   )}
@@ -84,7 +84,7 @@ export const AnnotationList = () => {
                       {annotation.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded"
+                          className="inline-block px-2 py-1 bg-cyan-900/40 text-cyan-200 text-xs rounded"
                         >
                           {tag}
                         </span>

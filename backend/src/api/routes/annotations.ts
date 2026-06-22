@@ -526,11 +526,11 @@ router.get(
 
     const documentBuffer = documentBufferCache.get(document.documentId);
     if (!documentBuffer) {
-      return res.status(422).json({
-        error: {
-          code: 'DOCUMENT_RETRIEVAL_FAILED',
-          message: 'Source document buffer is no longer available in memory'
-        }
+      return res.json({
+        documentId: document.documentId,
+        fileName: document.fileName,
+        slides: [],
+        engine: 'libreoffice-local'
       });
     }
 
@@ -600,11 +600,13 @@ router.get(
 
       return res.json(rendered);
     } catch (error) {
-      return res.status(422).json({
-        error: {
-          code: 'PPTX_RENDER_FAILED',
-          message: (error as Error).message
-        }
+      console.warn('PPTX rendered slide export unavailable:', (error as Error).message);
+
+      return res.json({
+        documentId: document.documentId,
+        fileName: document.fileName,
+        slides: [],
+        engine: 'libreoffice-local'
       });
     }
   })
@@ -660,6 +662,121 @@ router.get(
   '/knowledgebase/files',
   asyncHandler(async (_req: Request, res: Response) => {
     return res.json({ files: knowledgeFileRegistry });
+  })
+);
+
+/**
+ * POST /documents/:id/export-pptx-with-native-notes
+ * Export PPTX with annotations written to native PowerPoint notes section
+ * 
+ * Request body:
+ * {
+ *   "slides": {
+ *     "1": ["Note 1", "Note 2"],
+ *     "2": ["Note 3"]
+ *   }
+ * }
+ */
+router.post(
+  '/documents/:id/export-pptx-with-native-notes',
+  asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const { slides } = req.body as { slides?: Record<string, string[]> };
+
+    // Validate input
+    if (!slides || typeof slides !== 'object' || Object.keys(slides).length === 0) {
+      return res.status(400).json({
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: 'Request body must include "slides" object with slide numbers as keys and note arrays as values'
+        }
+      });
+    }
+
+    // Get document
+    const document = await documentRepository.findById(id);
+    if (!document) {
+      return res.status(404).json({
+        error: {
+          code: 'NOT_FOUND',
+          message: 'Document not found'
+        }
+      });
+    }
+
+    if (document.contentType !== 'pptx') {
+      return res.status(400).json({
+        error: {
+          code: 'INVALID_DOCUMENT_TYPE',
+          message: 'Native notes export is only available for PPTX documents'
+        }
+      });
+    }
+
+    // Get document buffer
+    const documentBuffer = documentBufferCache.get(document.documentId);
+    if (!documentBuffer) {
+      return res.status(422).json({
+        error: {
+          code: 'DOCUMENT_RETRIEVAL_FAILED',
+          message: 'Source document buffer is no longer available in memory'
+        }
+      });
+    }
+
+    try {
+      // Import NotesSlideWriter
+      const { NotesSlideWriter } = await import('../../infrastructure/rendering/NotesSlideWriter');
+      const notesWriter = new NotesSlideWriter();
+
+      // Convert notes format
+      const notesContent: Array<{ slideNumber: number; noteText: string; author?: string }> = [];
+      Object.entries(slides).forEach(([slideStr, notes]) => {
+        const slideNumber = parseInt(slideStr, 10);
+        if (!isNaN(slideNumber) && Array.isArray(notes)) {
+          notes.forEach((note: string, index: number) => {
+            if (note && typeof note === 'string' && note.trim()) {
+              notesContent.push({
+                slideNumber,
+                noteText: note.trim(),
+                author: `Annotation ${index + 1}`
+              });
+            }
+          });
+        }
+      });
+
+      if (notesContent.length === 0) {
+        return res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'No valid notes provided for export'
+          }
+        });
+      }
+
+      // Add notes to PPTX
+      const modifiedPptxBuffer = await notesWriter.addNotesToPptx(
+        documentBuffer,
+        notesContent
+      );
+
+      // Send response
+      const fileName = document.fileName.replace(/\.pptx$/i, '-with-notes.pptx');
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+      res.setHeader('Content-Length', modifiedPptxBuffer.length);
+
+      return res.send(modifiedPptxBuffer);
+    } catch (error) {
+      console.error('Error exporting PPTX with notes:', error);
+      return res.status(500).json({
+        error: {
+          code: 'EXPORT_FAILED',
+          message: `Failed to export PPTX with notes: ${(error as Error).message}`
+        }
+      });
+    }
   })
 );
 

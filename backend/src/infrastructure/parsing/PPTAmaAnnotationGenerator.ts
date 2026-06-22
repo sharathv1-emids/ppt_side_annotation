@@ -42,6 +42,7 @@ export interface PPTXSlideStructure {
   slideNumber: number;
   containers: PPTXSlideContainer[];
   elements: PPTXSlideElement[];
+  notes: string[];
 }
 
 export interface PPTXStructureResponse {
@@ -186,6 +187,7 @@ export class PPTAmaAnnotationGenerator {
 
       const slidePath = this.resolveZipPath('ppt/presentation.xml', slideTarget);
       const slideRelationships = await this.getRelationships(zip, this.getRelsPath(slidePath), true);
+      const notes = await this.extractNotesFromSlide(zip, slidePath, slideRelationships);
       const slideXml = await this.readZipText(zip, slidePath);
       const slideDoc = this.parser.parse(slideXml);
 
@@ -218,7 +220,8 @@ export class PPTAmaAnnotationGenerator {
       slides.push({
         slideNumber: slideRef.slideNumber,
         containers,
-        elements
+        elements,
+        notes
       });
     }
 
@@ -335,6 +338,33 @@ export class PPTAmaAnnotationGenerator {
       images
     );
     return images;
+  }
+
+  private async extractNotesFromSlide(
+    zip: JSZip,
+    slidePath: string,
+    relationships: RelationshipMap
+  ): Promise<string[]> {
+    const notesTarget = Object.values(relationships).find((target) => {
+      return target.includes('notesSlides/notesSlide');
+    });
+
+    if (!notesTarget) {
+      return [];
+    }
+
+    const notesPath = this.resolveZipPath(slidePath, notesTarget);
+    const notesFile = zip.file(notesPath);
+    if (!notesFile) {
+      return [];
+    }
+
+    const notesXml = await notesFile.async('text');
+    const notesDoc = this.parser.parse(notesXml);
+
+    return this.extractTextStringsFromNode(notesDoc)
+      .map((text) => this.normalizeParagraph(text))
+      .filter(Boolean);
   }
 
   private async extractDiagramTextContainersFromSlide(

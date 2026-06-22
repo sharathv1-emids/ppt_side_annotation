@@ -11,7 +11,7 @@ function App() {
   const sourceDocument = useAppStore((s) => s.sourceDocument);
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-transparent text-slate-100">
       <Navbar activeView={activeView} onChangeView={setActiveView} />
 
       <main className="max-w-7xl mx-auto px-4 py-8">
@@ -29,10 +29,10 @@ function App() {
         )}
       </main>
 
-      <footer className="bg-gray-900 text-gray-300 py-8 mt-16">
+      <footer className="bg-slate-950/80 border-t border-slate-800 text-slate-300 py-8 mt-16">
         <div className="max-w-7xl mx-auto px-4 text-center text-sm">
           <p>Document Annotation & Evidence Search Platform - POC</p>
-          <p className="mt-2 text-gray-500">
+          <p className="mt-2 text-slate-500">
             Backend: http://localhost:3000 | Frontend: http://localhost:5173
           </p>
         </div>

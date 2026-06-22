@@ -148,6 +148,7 @@ export interface PPTXSlideStructureDTO {
   slideNumber: number;
   containers: PPTXStructureContainerDTO[];
   elements: PPTXStructureElementDTO[];
+  notes: string[];
 }
 
 export interface PPTXStructureResponse {

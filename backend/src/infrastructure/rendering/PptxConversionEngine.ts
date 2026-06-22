@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { promisify } from 'util';
 import { execFile } from 'child_process';
+import { createCanvas } from '@napi-rs/canvas';
 
 const execFileAsync = promisify(execFile);
 
@@ -40,16 +41,19 @@ export class PptxConversionEngine {
 
     const renderDir = path.join(this.uploadsRoot, 'rendered', documentId);
     const inputDir = path.join(renderDir, 'input');
+    const pdfDir = path.join(renderDir, 'pdf');
     const outputDir = path.join(renderDir, 'slides');
     const profileDir = path.join(renderDir, 'profile');
 
     fs.mkdirSync(inputDir, { recursive: true });
+    fs.mkdirSync(pdfDir, { recursive: true });
     fs.mkdirSync(outputDir, { recursive: true });
     fs.mkdirSync(profileDir, { recursive: true });
 
     const inputFilePath = path.join(inputDir, this.ensurePptxExtension(fileName));
     fs.writeFileSync(inputFilePath, pptxBuffer);
 
+    this.clearDirectory(pdfDir);
     this.clearDirectory(outputDir);
 
     const profileUri = this.toFileUri(profileDir);
@@ -62,18 +66,35 @@ export class PptxConversionEngine {
       '--norestore',
       `-env:UserInstallation=${profileUri}`,
       '--convert-to',
-      'png:impress_png_Export',
+      'pdf:impress_pdf_Export',
       '--outdir',
-      outputDir,
+      pdfDir,
       inputFilePath
     ];
+
+    let conversionWarning: string | null = null;
 
     try {
       await execFileAsync(sofficePath, args, { windowsHide: true, maxBuffer: 10 * 1024 * 1024 });
     } catch (error) {
-      const message = (error as Error).message || 'unknown error';
-      throw new Error(`LibreOffice conversion failed: ${message}`);
+      conversionWarning = (error as Error).message || 'unknown error';
     }
+
+    const pdfFiles = fs
+      .readdirSync(pdfDir)
+      .filter((name) => name.toLowerCase().endsWith('.pdf'))
+      .sort(this.naturalSort);
+
+    if (pdfFiles.length === 0) {
+      const details = conversionWarning ? `: ${conversionWarning}` : '';
+      throw new Error(`LibreOffice conversion produced no PDF output${details}`);
+    }
+
+    if (conversionWarning) {
+      console.warn('LibreOffice reported warnings, continuing with generated PDF output:', conversionWarning);
+    }
+
+    await this.renderPdfPagesToPng(path.join(pdfDir, pdfFiles[0]), outputDir);
 
     const imageFiles = fs
       .readdirSync(outputDir)
@@ -98,6 +119,27 @@ export class PptxConversionEngine {
       slides,
       engine: 'libreoffice-local'
     };
+  }
+
+  private async renderPdfPagesToPng(pdfPath: string, outputDir: string): Promise<void> {
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const pdfData = new Uint8Array(fs.readFileSync(pdfPath));
+    const loadingTask = pdfjs.getDocument({ data: pdfData, disableWorker: true } as any);
+    const document = await loadingTask.promise;
+
+    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+      const page = await document.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+      const context = canvas.getContext('2d');
+
+      await page.render({
+        canvasContext: context as any,
+        viewport
+      } as any).promise;
+
+      fs.writeFileSync(path.join(outputDir, `slide-${pageNumber}.png`), canvas.toBuffer('image/png'));
+    }
   }
 
   private ensurePptxExtension(fileName: string): string {

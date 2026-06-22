@@ -42,6 +42,7 @@ export interface PPTXSlideStructure {
   slideNumber: number;
   containers: PPTXStructureContainer[];
   elements: PPTXStructureElement[];
+  notes: string[];
 }
 
 export interface PPTXStructureResponse {

@@ -149,6 +149,23 @@ export const annotationApi = {
   async listKnowledgeBaseFiles(): Promise<{ files: KnowledgeBaseFile[] }> {
     const response = await apiClient.get('/knowledgebase/files');
     return response.data;
+  },
+
+  /**
+   * Export PPTX with annotations written to native PowerPoint notes section
+   */
+  async exportPptxWithNativeNotes(
+    documentId: string,
+    slides: Record<string, string[]>
+  ): Promise<Blob> {
+    const response = await apiClient.post(
+      `/documents/${documentId}/export-pptx-with-native-notes`,
+      { slides },
+      {
+        responseType: 'blob'
+      }
+    );
+    return response.data;
   }
 };
 

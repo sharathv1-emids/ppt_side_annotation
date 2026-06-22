@@ -9,7 +9,6 @@ export interface SlideExportNote {
 export interface SlideExportInput {
   slideNumber: number;
   imageDataUrl: string | null;
-  fallbackText: string[];
   notes: SlideExportNote[];
 }
 
@@ -49,50 +48,6 @@ const normalizeText = (value: string): string => {
   return value.replace(/[\t\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
 };
 
-type StructureSlide = NonNullable<PPTXStructureResponse['slides']>[number];
-
-const pickStructureImageDataUrl = (slide: StructureSlide | undefined): string | null => {
-  if (!slide) {
-    return null;
-  }
-
-  const images = slide.elements.filter(
-    (element): element is Extract<StructureSlide['elements'][number], { type: 'image' }> =>
-      element.type === 'image' && Boolean(element.dataUri)
-  );
-
-  if (images.length === 0) {
-    return null;
-  }
-
-  let best = images[0];
-  let bestArea = (best.width || 0) * (best.height || 0);
-  for (const image of images) {
-    const area = (image.width || 0) * (image.height || 0);
-    if (area > bestArea) {
-      best = image;
-      bestArea = area;
-    }
-  }
-
-  return best.dataUri || null;
-};
-
-const collectStructureText = (slide: StructureSlide | undefined): string[] => {
-  if (!slide) {
-    return [];
-  }
-
-  return slide.elements
-    .filter(
-      (element): element is Extract<StructureSlide['elements'][number], { type: 'text' }> =>
-        element.type === 'text'
-    )
-    .flatMap((element) => element.paragraphs)
-    .map((paragraph) => normalizeText(paragraph))
-    .filter(Boolean);
-};
-
 const loadImageAsDataUrl = async (imageUrl: string): Promise<string | null> => {
   try {
     const response = await fetch(imageUrl, { credentials: 'omit', mode: 'cors' });
@@ -118,6 +73,14 @@ const collectNotesForSlide = (
   elementComments: Record<string, string[]>
 ): SlideExportNote[] => {
   const notes: SlideExportNote[] = [];
+  const slide = structure?.slides.find((entry) => entry.slideNumber === slideNumber);
+
+  (slide?.notes || []).forEach((value) => {
+    const trimmed = normalizeText(value);
+    if (trimmed) {
+      notes.push({ label: 'ppt note:', text: trimmed });
+    }
+  });
 
   (slideNoteBoxes[slideNumber] || []).forEach((value) => {
     const trimmed = value.trim();
@@ -133,7 +96,6 @@ const collectNotesForSlide = (
     }
   });
 
-  const slide = structure?.slides.find((entry) => entry.slideNumber === slideNumber);
   if (slide) {
     slide.elements.forEach((element, elementIndex) => {
       const elementId =
@@ -174,24 +136,14 @@ export const buildSlideExportInputs = async (
 
   for (let index = 0; index < slideNumbers.length; index += 1) {
     const slideNumber = slideNumbers[index];
-    const structureSlide = structure?.slides.find((entry) => entry.slideNumber === slideNumber);
-
     const rendered =
       renderedBySlideNumber.get(slideNumber) || renderedSlides[index] || null;
 
-    let imageDataUrl = rendered ? await loadImageAsDataUrl(rendered.imageUrl) : null;
-    if (!imageDataUrl) {
-      // Fall back to the slide's structure image (the same content the viewer shows)
-      // because LibreOffice PNG export only emits a single image for the whole deck.
-      imageDataUrl = pickStructureImageDataUrl(structureSlide);
-    }
-
-    const fallbackText = imageDataUrl ? [] : collectStructureText(structureSlide);
+    const imageDataUrl = rendered ? await loadImageAsDataUrl(rendered.imageUrl) : null;
 
     inputs.push({
       slideNumber,
       imageDataUrl,
-      fallbackText,
       notes: collectNotesForSlide(slideNumber, structure, slideNoteBoxes, elementComments)
     });
   }
@@ -228,25 +180,8 @@ export const exportAnnotatedDeck = async (options: ExportDeckOptions): Promise<v
         h: imageAreaHeight,
         sizing: { type: 'contain', w: imageAreaWidth, h: imageAreaHeight }
       });
-    } else if (input.fallbackText.length > 0) {
-      slide.addText(
-        input.fallbackText.map((paragraph) => ({
-          text: paragraph,
-          options: { fontSize: 14, color: '1E293B', paraSpaceAfter: 8 }
-        })),
-        {
-          x: MARGIN_IN,
-          y: MARGIN_IN,
-          w: imageAreaWidth,
-          h: imageAreaHeight,
-          align: 'left',
-          valign: 'top',
-          fill: { color: 'FFFFFF' },
-          line: { color: 'E2E8F0', width: 1 }
-        }
-      );
     } else {
-      slide.addText(`Slide ${input.slideNumber}`, {
+      slide.addText(`Slide ${input.slideNumber} preview unavailable`, {
         x: MARGIN_IN,
         y: MARGIN_IN,
         w: imageAreaWidth,
